@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>elitephishing.com - fishing dashboard</title>
+</head>
+<body>
+
+<h1>elitephishing.com</h1>
+<p>sioux falls area fishing report (legit fish only, no emails stolen)</p>
+<hr>
+
+<h2>1. Fishing Time Meter</h2>
+<p id="meter-box" style="padding:8px; border:2px solid black;">
+  STATUS: <b id="meter-status">LOADING...</b> (<span id="meter-score">--</span>/100)
+</p>
+<ul id="meter-reasons">
+  <li>waiting for weather...</li>
+</ul>
+
+<h2>2. Weather (Sioux Falls, SD)</h2>
+<button id="refresh-btn" type="button">refresh weather</button>
+<p id="weather-note">pulling from open-meteo...</p>
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <th>Temp (F)</th>
+    <th>Wind (mph)</th>
+    <th>Cloud Cover (%)</th>
+    <th>Pressure (hPa)</th>
+    <th>Weather Code</th>
+    <th>Sunrise</th>
+    <th>Sunset</th>
+  </tr>
+  <tr>
+    <td id="w-temp">--</td>
+    <td id="w-wind">--</td>
+    <td id="w-cloud">--</td>
+    <td id="w-press">--</td>
+    <td id="w-code">--</td>
+    <td id="w-rise">--</td>
+    <td id="w-set">--</td>
+  </tr>
+</table>
+
+<h2>3. Fish Content in Nearby Lakes (local database)</h2>
+<label for="species-filter">filter by fish: </label>
+<input id="species-filter" type="text" placeholder="walleye, perch, trout...">
+<br><br>
+<table border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Lake</th>
+      <th>Drive from Sioux Falls</th>
+      <th>Fish in Lake</th>
+      <th>Best Spots / Notes</th>
+    </tr>
+  </thead>
+  <tbody id="lake-rows"></tbody>
+</table>
+
+<h2>4. Best Spots Right Now</h2>
+<ul id="spot-list"></ul>
+
+<hr>
+<p><small>dns: spf + dkim + dmarc p=quarantine. css: basically none.</small></p>
+
+<script>
+const LAKES = [
+  {
+    name: "Family Park",
+    dist: "in Sioux Falls",
+    fish: ["trout", "largemouth bass", "white bass", "saugeye", "northern pike", "crappie", "sunfish", "catfish", "carp"],
+    spots: "Fishing docks and shore points on both stocked ponds."
+  },
+  {
+    name: "Wall Lake",
+    dist: "~20 min west (Hartford)",
+    fish: ["walleye", "northern pike", "white crappie", "yellow perch", "yellow bullhead"],
+    spots: "Rock shoreline edges, boat ramp area, and shallow weed transitions."
+  },
+  {
+    name: "Lake Alvin",
+    dist: "~20-25 min southeast (Harrisburg)",
+    fish: ["walleye", "saugeye", "northern pike", "largemouth bass", "crappie", "sunfish", "yellow perch", "channel catfish", "bullhead"],
+    spots: "105-acre no-wake lake (5 mph limit); try the dam face and coves."
+  },
+  {
+    name: "Lake Thompson",
+    dist: "~1.5 hrs northwest",
+    fish: ["walleye", "yellow perch", "crappie", "northern pike", "silver bass", "smallmouth bass"],
+    spots: "Wind-blown points and flooded timber edges when wind is manageable."
+  },
+  {
+    name: "Lake Poinsett",
+    dist: "~1.5 hrs north",
+    fish: ["walleye", "yellow perch", "smallmouth bass", "northern pike", "crappie", "carp"],
+    spots: "Rocky points and drop-offs near channels."
+  }
+];
+
+function renderLakes(filterText) {
+  const q = (filterText || "").trim().toLowerCase();
+  const tbody = document.getElementById("lake-rows");
+  const spots = document.getElementById("spot-list");
+  tbody.innerHTML = "";
+  spots.innerHTML = "";
+
+  const matches = LAKES.filter(lake =>
+    !q ||
+    lake.name.toLowerCase().includes(q) ||
+    lake.fish.some(f => f.toLowerCase().includes(q))
+  );
+
+  if (matches.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">no lakes matched that filter</td></tr>';
+    return;
+  }
+
+  for (const lake of matches) {
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td><b>" + lake.name + "</b></td>" +
+      "<td>" + lake.dist + "</td>" +
+      "<td>" + lake.fish.join(", ") + "</td>" +
+      "<td>" + lake.spots + "</td>";
+    tbody.appendChild(tr);
+
+    const li = document.createElement("li");
+    li.innerHTML = "<b>" + lake.name + ":</b> " + lake.spots;
+    spots.appendChild(li);
+  }
+}
+
+function minutesFromHHMM(dateObj) {
+  return dateObj.getHours() * 60 + dateObj.getMinutes();
+}
+
+function fmtTime(isoStr) {
+  const d = new Date(isoStr);
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function scoreFishing(now, rise, set, windMph, cloudPct, pressHpa, prevPressHpa, wmoCode) {
+  const reasons = [];
+
+  if (wmoCode >= 95) {
+    return {
+      score: 0,
+      label: "RED",
+      bg: "#ff6666",
+      reasons: ["thunderstorm code (" + wmoCode + ") -> automatic RED, stay off the water"]
+    };
+  }
+
+  let score = 0;
+
+  const nowMin = minutesFromHHMM(now);
+  const riseDiff = Math.abs(nowMin - minutesFromHHMM(rise));
+  const setDiff = Math.abs(nowMin - minutesFromHHMM(set));
+  const edgeDiff = Math.min(riseDiff, setDiff);
+
+  if (edgeDiff <= 90) {
+    score += 30;
+    reasons.push("time of day: +30 (within 90 min of sunrise/sunset)");
+  } else if (edgeDiff <= 180) {
+    score += 18;
+    reasons.push("time of day: +18 (shoulder window)");
+  } else {
+    score += 8;
+    reasons.push("time of day: +8 (midday / off-peak)");
+  }
+
+  if (edgeDiff <= 90 || cloudPct >= 70) {
+    score += 20;
+    reasons.push("brightness/clouds: +20 (low glare, " + cloudPct + "% clouds)");
+  } else if (cloudPct >= 35) {
+    score += 13;
+    reasons.push("brightness/clouds: +13 (partly cloudy, " + cloudPct + "% clouds)");
+  } else {
+    score += 6;
+    reasons.push("brightness/clouds: +6 (bright sun, " + cloudPct + "% clouds)");
+  }
+
+  if (windMph >= 5 && windMph <= 12) {
+    score += 25;
+    reasons.push("wind: +25 (5-12 mph sweet spot at " + windMph + " mph)");
+  } else if (windMph < 5 || (windMph > 12 && windMph <= 20)) {
+    score += 14;
+    reasons.push("wind: +14 (okay chop/calm at " + windMph + " mph)");
+  } else {
+    score += 4;
+    reasons.push("wind: +4 (windy at " + windMph + " mph)");
+  }
+
+  const delta = pressHpa - prevPressHpa;
+  if (delta <= 0.5 && delta >= -4) {
+    score += 25;
+    reasons.push("pressure: +25 (steady or slowly falling, " + delta.toFixed(1) + " hPa/3h)");
+  } else if (delta > 0.5 && delta <= 3) {
+    score += 14;
+    reasons.push("pressure: +14 (rising slowly, " + delta.toFixed(1) + " hPa/3h)");
+  } else {
+    score += 6;
+    reasons.push("pressure: +6 (sharp pressure swing, " + delta.toFixed(1) + " hPa/3h)");
+  }
+
+  if (score >= 70) return { score, label: "GREEN", bg: "#88ee88", reasons };
+  if (score >= 40) return { score, label: "YELLOW", bg: "#ffee77", reasons };
+  return { score, label: "RED", bg: "#ff7777", reasons };
+}
+
+async function loadWeather() {
+  const note = document.getElementById("weather-note");
+  note.textContent = "fetching open-meteo...";
+  const url =
+    "https://open-meteo.com" +
+    "?latitude=43.5460&longitude=-96.7313" +
+    "&current=temperature_2m,cloud_cover,surface_pressure,wind_speed_10m,weather_code" +
+    "&hourly=surface_pressure" +
+    "&daily=sunrise,sunset" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph" +
+    "&timezone=America%2FChicago";
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const cur = data.current;
+    const rise = new Date(data.daily.sunrise[0]);
+    const set = new Date(data.daily.sunset[0]);
+    const now = new Date(cur.time);
+
+    const idx = data.hourly.time.indexOf(cur.time.slice(0, 13) + ":00");
+    const prevPress = idx >= 3 ? data.hourly.surface_pressure[idx - 3] : cur.surface_pressure;
+
+    document.getElementById("w-temp").textContent = cur.temperature_2m;
+    document.getElementById("w-wind").textContent = cur.wind_speed_10m;
+    document.getElementById("w-cloud").textContent = cur.cloud_cover;
+    document.getElementById("w-press").textContent = cur.surface_pressure;
+    document.getElementById("w-code").textContent = cur.weather_code;
+    document.getElementById("w-rise").textContent = fmtTime(data.daily.sunrise[0]);
+    document.getElementById("w-set").textContent = fmtTime(data.daily.sunset[0]);
+    note.textContent = "updated: " + cur.time;
+
+    const result = scoreFishing(
+      now,
+      rise,
+      set,
+      cur.wind_speed_10m,
+      cur.cloud_cover,
+      cur.surface_pressure,
+      prevPress,
+      cur.weather_code
+    );
+
+    const box = document.getElementById("meter-box");
+    box.style.backgroundColor = result.bg;
+    document.getElementById("meter-status").textContent = result.label;
+    document.getElementById("meter-score").textContent = result.score;
+
+    const ul = document.getElementById("meter-reasons");
+    ul.innerHTML = "";
+    for (const r of result.reasons) {
+      const li = document.createElement("li");
+      li.textContent = r;
+      ul.appendChild(li);
+    }
+  } catch (err) {
+    note.textContent = "weather fetch failed (" + err.message + ")";
+  }
+}
+
+document.getElementById("species-filter").addEventListener("input", e => {
+  renderLakes(e.target.value);
+});
+document.getElementById("refresh-btn").addEventListener("click", loadWeather);
+
+renderLakes("");
+loadWeather();
+</script>
+</body>
+</html>
