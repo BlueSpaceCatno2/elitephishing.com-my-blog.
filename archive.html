@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Past Blogs - ElitePhishing.com, Brians Blog.</title>
+  <style>
+    body { max-width: 72ch; margin: 1rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    nav a[aria-current="page"] { font-weight: bold; }
+    address { display: inline; font-style: normal; }
+    .embed-box { border: 1px solid; padding: 0.5rem; max-width: 100%; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ElitePhishing.com, my blog.</h1>
+    <p>By: Brian, the coolest dude on the internet.</p>
+    <nav>
+      <a href="index.html">Latest</a>
+      <a href="archive.html" aria-current="page">Past Blogs</a>
+    </nav>
+  </header>
+
+  <main>
+    <ul id="list"></ul>
+    <div id="viewer"></div>
+  </main>
+
+  <footer>
+    <p></p>
+  </footer>
+
+  <script src="parser.js"></script>
+  <script>
+    const listEl = document.getElementById('list');
+    const viewerEl = document.getElementById('viewer');
+    const params = new URLSearchParams(window.location.search);
+    const wantedSlug = params.get('post');
+
+    function openPost(file) {
+      fetch(file)
+        .then((r) => r.json())
+        .then((post) => window.BlogParser.renderPost(post, viewerEl));
+    }
+
+    fetch('posts/manifest.json')
+      .then((r) => r.json())
+      .then((manifest) => {
+        if (!Array.isArray(manifest) || manifest.length === 0) return;
+
+        for (const item of manifest) {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = `?post=${encodeURIComponent(item.slug)}`;
+          link.textContent = `${item.date} - ${item.title}`;
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            history.pushState(null, '', link.href);
+            openPost(item.file);
+          });
+          li.appendChild(link);
+          listEl.appendChild(li);
+        }
+
+        const match = wantedSlug ? manifest.find((m) => m.slug === wantedSlug) : manifest[0];
+        if (match) openPost(match.file);
+      });
+  </script>
+
+</body>
+</html>
