@@ -1,38 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>About Me - ElitePhishing.com, Brians Blog.</title>
-  <style>
-    body {
-      text-align: center;
-    }
-  </style>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>About Me - ElitePhishing.com, Brians Blog.</title>
+ <meta name="description" content="The Greatest Journalist In The World. I am Brian, a pretty chill blue-collar dude.">
+ <meta property="og:title" content="About Me">
+ <meta property="og:description" content="The Greatest Journalist In The World. I am Brian, a pretty chill blue-collar dude.">
+ <meta property="og:type" content="website">
+ <style>
+ body { max-width: 72ch; margin: 1rem auto; padding: 0 1rem; }
+ nav a { margin-right: 1rem; }
+ nav a[aria-current="page"] { font-weight: bold; }
+ address { display: inline; font-style: normal; }
+ .embed-box { border: 1px solid; padding: 0.5rem; max-width: 100%; overflow-wrap: anywhere; }
+ #latest { margin-bottom: 3rem; }
+ #testimonials { margin-top: 3rem; }
+ .testimonials-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+ .testimonial-card { display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid; padding: 0.75rem; }
+ </style>
 </head>
 <body>
-  <header>
-    <h1>ElitePhishing.com, my blog.</h1>
-    <p>By: Brian, the coolest dude on the internet.</p>
-    <nav>
-      <a href="index.html">Latest</a>
-      <a href="archive.html">Past Blogs</a>
-      <a href="about-me.html">About Me</a>
-    </nav>
-  </header>
-
-  <main>
-    <article>
-      <h2>About Me</h2>
-      <h3>The Greatest Journalist In The World.</h3>
-      <p>
-        I am Brian, a pretty chill blue-collar dude.<br>
-        I do electricial stuff for a career (determine what that means as you will)<br>
-        I am also the best journalist ever, not even overhyping it man.<br>
-        I think I went into debt buying this web domain so please DONT give me money to get me out of debt.<br>
-        yeah, you can probably find me on discord and the like or smthn idk.<br>
-        Go ahead and email me at brian@elitephishing.com
-      </p>
-    </article>
-  </main>
+ <header>
+ <h1>ElitePhishing.com, my blog.</h1>
+ <p>By: Brian, the coolest dude on the internet.</p>
+ <nav>
+ <a href="index.html">Latest</a>
+ <a href="archive.html">Past Blogs</a>
+ <a href="about-me.html" aria-current="page">About Me</a>
+ </nav>
+ </header>
+ <main id="latest">
+ <article>
+ <h2>About Me</h2>
+ <h3>The Greatest Journalist In The World.</h3>
+ <p>I am Brian, a pretty chill blue-collar dude.</p>
+ <p>I do electricial stuff for a career (determine what that means as you will)</p>
+ <p>I am also the best journalist ever, not even overhyping it man.</p>
+ <p>I think I went into debt buying this web domain so please DONT give me money to get me out of debt.</p>
+ <p>yeah, you can probably find me on discord and the like or smthn idk.</p>
+ <p>Go ahead and email me at brian@elitephishing.com</p>
+ </article>
+ </main>
+ <footer>
+ <p></p>
+ </footer>
 </body>
 </html>
