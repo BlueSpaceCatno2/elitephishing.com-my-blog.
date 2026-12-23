@@ -70,7 +70,7 @@
   }
 
   function parseInline(text, container) {
-    const tokenRe = /\$([A-Za-z0-9:,.;\s]+)-\s*([\s\S]*?)\s*-\$([A-Z]+)\$|%%E%%\s*(\S+)|%%HI%%([\s\S]*?)%%HI%%/g;
+    const tokenRe = /\$([A-Za-z0-9:,.; ]+)-\s*([\s\S]*?)\s*-\$([A-Z]+)\$|%%E%%\s*(\S+)|%%HI%%([\s\S]*?)%%HI%%/g;
     let lastIndex = 0;
     let match;
 
