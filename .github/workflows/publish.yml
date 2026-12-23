@@ -110,6 +110,6 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@https://github.com"
             git add posts backups
-            git commit -m "Publish daily.xml [skip ci]"
+            git commit -m "Publish daily.xml"
             git push
           fi
