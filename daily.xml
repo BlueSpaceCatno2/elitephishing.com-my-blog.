@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<post>
+  <title>The Great StarCraft2 Scandal!</title>
+  <subtitle></subtitle>
+  <author>By: Me.</author>
+  <body>
+##H## Arcade Exploit!
+Recently, Sc2 players (Including me) have been noticing malware propogating through the Arcade tab. This malware as I report is known as WannaCry, and using RCE Bladabindi. This is a major threat to cool gamers everywhere, because if you even open the arcade tab, you may have noticed a lobby called "justice" with 1 player and a loading image.
+##SH## THE IMAGE
+The image was actually downloading WannyCry and the RCE exploit onto your machine to allow attackers to run the Wannacry Ransomeware on you machine. It is unknown how many machines were comprimised by the attack, but Blizzard has disabled arcade publishing as of late to attempt to stop the attack.
+$M$-TO ALL SC2 PLAYERS WHO LOGGED IN TODAY OR YESTERDAY TO A FULL WINDOWS DEFENDER SCAN-$M$
+  </body>
+</post>
