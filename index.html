@@ -68,7 +68,7 @@
 
  <script src="parser.js"></script>
  <script>
- fetch('posts/manifest.json')
+ fetch(`posts/manifest.json?v=${Date.now()}`, { cache: 'no-store' })
  .then((r) => r.json())
  .then((manifest) => {
  if (!Array.isArray(manifest) || manifest.length === 0) return;
