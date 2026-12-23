@@ -1,6 +1,16 @@
 [
   {
     "title": "Merry Christmas Eve!",
+    "subtitle": "Ok its ACTUALLY Christmas eve.",
+    "author": "By: Me",
+    "date": "2026-12-23",
+    "slug": "merry-christmas-eve",
+    "file": "posts/2026-12-23-merry-christmas-eve.json",
+    "backup_file": "backups/2026-12-23_164629_merry-christmas-eve.json",
+    "sha256": "024eaa5a7b8dfb413af2ac38eec8e44c49afae3154692f00c67013b4326165b3"
+  },
+  {
+    "title": "Merry Christmas Eve!",
     "subtitle": "Have a Dank Christmas Tomarrow!",
     "author": "By: Me.",
     "date": "2026-12-23",
