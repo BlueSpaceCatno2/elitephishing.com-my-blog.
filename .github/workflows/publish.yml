@@ -2,7 +2,8 @@ name: Publish daily.xml
 
 on:
   schedule:
-    - cron: '0 19 * * *'
+    # 19:17 UTC = 12:17 PM MST (off-peak minute to avoid GitHub's :00 queue backlog)
+    - cron: '17 19 * * *'
   workflow_dispatch:
 
 permissions:
@@ -161,7 +162,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@https://github.com"
+            git config user.email "github-actions[bot]@github.com"
             git add posts backups index.html
             git commit -m "Publish daily.xml"
             git push
