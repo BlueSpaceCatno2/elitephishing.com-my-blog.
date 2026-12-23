@@ -1,0 +1,25 @@
+
+(for me)
+style commands:
+
+Wrap (both sides)
+
+$B$-  -$B$ (bold)
+$S$-  -$S$ (strikethrough)
+$M$-  -$M$ (small)
+
+Add to wrap (example: $C:G;B$-   -$B$ = Bold, color green)
+
+C: (color, can be 225, 225, 225 or letter)
+F:(Font size)
+
+Line
+
+##H## (header)
+##SH## (subheader)
+
+
+Other:
+
+%%E%% = (Embed, image or link this loads a preview of either or, downscaled to fit)
+%%HI%% = (hidden)
