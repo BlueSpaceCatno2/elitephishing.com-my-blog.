@@ -128,6 +128,39 @@
     }
   }
 
+  function renderBody(rawText, container) {
+    const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^%%HI%%/.test(line) && !/%%HI%%[\s\S]+%%HI%%/.test(line)) continue;
+
+      if (line.startsWith('##SH##')) {
+        const h5 = document.createElement('h5');
+        parseInline(line.slice(6).trim(), h5);
+        container.appendChild(h5);
+      } else if (line.startsWith('##H##')) {
+        const h4 = document.createElement('h4');
+        parseInline(line.slice(5).trim(), h4);
+        container.appendChild(h4);
+      } else if (line.startsWith('%%E%%')) {
+        container.appendChild(createEmbed(line.slice(5).trim()));
+      } else {
+        const p = document.createElement('p');
+        parseInline(line, p);
+        container.appendChild(p);
+      }
+    }
+  }
+
+  function renderWst(source, target) {
+    target.textContent = '';
+    const section = document.createElement('section');
+    renderBody(source, section);
+    target.appendChild(section);
+  }
+
   function renderPost(post, target) {
     target.textContent = '';
 
@@ -156,29 +189,7 @@
     article.appendChild(header);
 
     const section = document.createElement('section');
-    const lines = String(post.body || '').replace(/\r\n/g, '\n').split('\n');
-
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line) continue;
-      if (/^%%HI%%/.test(line) && !/%%HI%%[\s\S]+%%HI%%/.test(line)) continue;
-
-      if (line.startsWith('##SH##')) {
-        const h5 = document.createElement('h5');
-        parseInline(line.slice(6).trim(), h5);
-        section.appendChild(h5);
-      } else if (line.startsWith('##H##')) {
-        const h4 = document.createElement('h4');
-        parseInline(line.slice(5).trim(), h4);
-        section.appendChild(h4);
-      } else if (line.startsWith('%%E%%')) {
-        section.appendChild(createEmbed(line.slice(5).trim()));
-      } else {
-        const p = document.createElement('p');
-        parseInline(line, p);
-        section.appendChild(p);
-      }
-    }
+    renderBody(post.body || '', section);
 
     article.appendChild(section);
     target.appendChild(article);
@@ -197,5 +208,5 @@
     return `${months[m]} ${d}, ${parts[0]}`;
   }
 
-  window.BlogParser = { renderPost, formatDate };
+  window.BlogParser = { renderPost, renderWst, formatDate };
 })();
