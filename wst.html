@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WST - ElitePhishing.com, Brians Blog.</title>
+  <style>
+    body { max-width: 72ch; margin: 1rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    nav a[aria-current="page"] { font-weight: bold; }
+    address { display: inline; font-style: normal; }
+    .embed-box { border: 1px solid; padding: 0.5rem; max-width: 100%; overflow-wrap: anywhere; }
+    .wst-controls { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .wst-workspace { display: flex; flex-direction: column; gap: 1rem; }
+    #wst-editor { width: 100%; min-height: 220px; box-sizing: border-box; font-family: monospace; padding: 0.5rem; }
+    #wst-preview { border: 1px solid; padding: 0.75rem; min-height: 150px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ElitePhishing.com, my blog.</h1>
+    <p>By: Brian, the coolest dude on the internet.</p>
+    <nav>
+      <a href="index.html">Latest</a>
+      <a href="archive.html">Past Blogs</a>
+      <a href="about-me.html">About Me</a>
+      <a href="wst.html" aria-current="page">WST</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wst-controls">
+      <input type="text" id="wst-filename" value="document.wst">
+      <button type="button" id="download-wst">Download .wst</button>
+      <button type="button" id="download-html">Download .html</button>
+    </div>
+    <div class="wst-workspace">
+      <textarea id="wst-editor" spellcheck="false"></textarea>
+      <div id="wst-preview"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p></p>
+  </footer>
+
+  <script src="parser.js"></script>
+  <script>
+    const editor = document.getElementById('wst-editor');
+    const preview = document.getElementById('wst-preview');
+    const filenameInput = document.getElementById('wst-filename');
+
+    function update() {
+      window.BlogParser.renderPost({ body: editor.value }, preview);
+      const header = preview.querySelector('header');
+      if (header) header.remove();
+    }
+
+    function download(content, name, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    editor.addEventListener('input', update);
+
+    document.getElementById('download-wst').addEventListener('click', () => {
+      const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
+      download(editor.value, `${base}.wst`, 'text/plain;charset=utf-8');
+    });
+
+    document.getElementById('download-html').addEventListener('click', () => {
+      const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${base}</title></head><body>${preview.innerHTML}</body></html>`;
+      download(html, `${base}.html`, 'text/html;charset=utf-8');
+    });
+
+    update();
+  </script>
+
+</body>
+</html>
