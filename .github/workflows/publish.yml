@@ -1,0 +1,115 @@
+name: Publish daily.xml
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Process daily.xml
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const crypto = require('crypto');
+
+          const rawXml = fs.readFileSync('daily.xml', 'utf8');
+          const normalized = rawXml.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+          const sha256 = crypto.createHash('sha256').update(normalized).digest('hex');
+
+          fs.mkdirSync('posts', { recursive: true });
+          fs.mkdirSync('backups', { recursive: true });
+
+          const manifestPath = path.join('posts', 'manifest.json');
+          const manifest = fs.existsSync(manifestPath)
+            ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+            : [];
+
+          if (manifest.length > 0 && manifest[0].sha256 === sha256) {
+            console.log('daily.xml is identical to the previous post. Skipping.');
+            process.exit(0);
+          }
+
+          function readTag(xml, tag) {
+            const re = new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i');
+            const m = xml.match(re);
+            if (!m) return '';
+            return m[1]
+              .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/&amp;/g, '&')
+              .trim();
+          }
+
+          const title = readTag(normalized, 'title') || 'Untitled Post';
+          const subtitle = readTag(normalized, 'subtitle');
+          const author = readTag(normalized, 'author') || 'By: Me.';
+          const body = readTag(normalized, 'body');
+
+          const now = new Date();
+          const mst = new Date(now.getTime() - 7 * 60 * 60 * 1000);
+          const iso = mst.toISOString();
+          const date = iso.slice(0, 10);
+          const stamp = iso.slice(0, 19).replace('T', '_').replace(/:/g, '');
+
+          const slug = title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'post';
+
+          let backupFile = null;
+          if (manifest.length > 0 && fs.existsSync(manifest[0].file)) {
+            backupFile = `backups/${stamp}_${manifest[0].slug}.json`;
+            fs.copyFileSync(manifest[0].file, backupFile);
+          }
+
+          const postFile = `posts/${date}-${slug}.json`;
+          const record = {
+            title,
+            subtitle,
+            author,
+            date,
+            slug,
+            file: postFile,
+            backup_file: backupFile,
+            sha256,
+            body
+          };
+
+          fs.writeFileSync(postFile, JSON.stringify(record, null, 2) + '\n', 'utf8');
+
+          const entry = {
+            title,
+            subtitle,
+            author,
+            date,
+            slug,
+            file: postFile,
+            backup_file: backupFile,
+            sha256
+          };
+
+          manifest.unshift(entry);
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+          EOF
+
+      - name: Commit published files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@https://github.com"
+            git add posts backups
+            git commit -m "Publish daily.xml [skip ci]"
+            git push
+          fi
