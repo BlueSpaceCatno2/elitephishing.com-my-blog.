@@ -1,0 +1,6 @@
+add a social system (public blogs, comments)
+use a Ai studio API to check profanity
+keep the API key hidden with cloudflare
+IP rate limiter: 3 comments and 1 post limit for each IP, each day
+comments: 500 chars
+post: 5000 chars
