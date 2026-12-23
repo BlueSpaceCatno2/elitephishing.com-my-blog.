@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Process daily.xml
+      - name: Process daily.xml and update index.html preview
         run: |
           node - <<'EOF'
           const fs = require('fs');
@@ -33,11 +33,6 @@ jobs:
             ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
             : [];
 
-          if (manifest.length > 0 && manifest[0].sha256 === sha256) {
-            console.log('daily.xml is identical to the previous post. Skipping.');
-            process.exit(0);
-          }
-
           function readTag(xml, tag) {
             const re = new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i');
             const m = xml.match(re);
@@ -52,56 +47,114 @@ jobs:
               .trim();
           }
 
-          const title = readTag(normalized, 'title') || 'Untitled Post';
-          const subtitle = readTag(normalized, 'subtitle');
-          const author = readTag(normalized, 'author') || 'By: Me.';
-          const body = readTag(normalized, 'body');
-
-          const now = new Date();
-          const mst = new Date(now.getTime() - 7 * 60 * 60 * 1000);
-          const iso = mst.toISOString();
-          const date = iso.slice(0, 10);
-          const stamp = iso.slice(0, 19).replace('T', '_').replace(/:/g, '');
-
-          const slug = title
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '') || 'post';
-
-          let backupFile = null;
-          if (manifest.length > 0 && fs.existsSync(manifest[0].file)) {
-            backupFile = `backups/${stamp}_${manifest[0].slug}.json`;
-            fs.copyFileSync(manifest[0].file, backupFile);
+          function escapeHtml(str) {
+            return String(str)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
           }
 
-          const postFile = `posts/${date}-${slug}.json`;
-          const record = {
-            title,
-            subtitle,
-            author,
-            date,
-            slug,
-            file: postFile,
-            backup_file: backupFile,
-            sha256,
-            body
-          };
+          function toPlainText(body) {
+            return String(body || '')
+              .replace(/\r\n/g, '\n')
+              .replace(/%%HI%%[\s\S]*?%%HI%%/g, '')
+              .split('\n')
+              .map((line) => line.trim())
+              .filter((line) => line && !line.startsWith('%%HI%%') && !line.startsWith('%%E%%'))
+              .map((line) => line.replace(/^##S?H##\s*/, ''))
+              .join(' ')
+              .replace(/\$[A-Za-z0-9:,.; ]+-\s*([\s\S]*?)\s*-\$[A-Z]+\$/g, '$1')
+              .replace(/\s+/g, ' ')
+              .trim();
+          }
 
-          fs.writeFileSync(postFile, JSON.stringify(record, null, 2) + '\n', 'utf8');
+          let latest;
+          if (manifest.length > 0 && manifest[0].sha256 === sha256 && fs.existsSync(manifest[0].file)) {
+            latest = JSON.parse(fs.readFileSync(manifest[0].file, 'utf8'));
+            console.log('daily.xml unchanged; refreshing index.html preview metadata only.');
+          } else {
+            const title = readTag(normalized, 'title') || 'Untitled Post';
+            const subtitle = readTag(normalized, 'subtitle');
+            const author = readTag(normalized, 'author') || 'By: Me.';
+            const body = readTag(normalized, 'body');
 
-          const entry = {
-            title,
-            subtitle,
-            author,
-            date,
-            slug,
-            file: postFile,
-            backup_file: backupFile,
-            sha256
-          };
+            const now = new Date();
+            const mst = new Date(now.getTime() - 7 * 60 * 60 * 1000);
+            const iso = mst.toISOString();
+            const date = iso.slice(0, 10);
+            const stamp = iso.slice(0, 19).replace('T', '_').replace(/:/g, '');
 
-          manifest.unshift(entry);
-          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+            const slug = title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '') || 'post';
+
+            let backupFile = null;
+            if (manifest.length > 0 && fs.existsSync(manifest[0].file)) {
+              backupFile = `backups/${stamp}_${manifest[0].slug}.json`;
+              fs.copyFileSync(manifest[0].file, backupFile);
+            }
+
+            const postFile = `posts/${date}-${slug}.json`;
+            latest = {
+              title,
+              subtitle,
+              author,
+              date,
+              slug,
+              file: postFile,
+              backup_file: backupFile,
+              sha256,
+              body
+            };
+
+            fs.writeFileSync(postFile, JSON.stringify(latest, null, 2) + '\n', 'utf8');
+
+            manifest.unshift({
+              title,
+              subtitle,
+              author,
+              date,
+              slug,
+              file: postFile,
+              backup_file: backupFile,
+              sha256
+            });
+            fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+          }
+
+          const plain = toPlainText(latest.body);
+          const snippet = plain.length > 160 ? plain.slice(0, 157).trimEnd() + '...' : plain;
+          const pageTitle = `${latest.title} - ElitePhishing.com, Brians Blog.`;
+
+          let html = fs.readFileSync('index.html', 'utf8');
+          html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`);
+          html = html.replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="description" content="${escapeHtml(snippet)}">`
+          );
+          html = html.replace(
+            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:title" content="${escapeHtml(latest.title)}">`
+          );
+          html = html.replace(
+            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:description" content="${escapeHtml(snippet)}">`
+          );
+
+          const fallback = [
+            `<main id="latest">`,
+            `    <article>`,
+            `      <h2>${escapeHtml(latest.title)}</h2>`,
+            `      <p>${escapeHtml(plain)}</p>`,
+            `    </article>`,
+            `  </main>`
+          ].join('\n');
+          html = html.replace(/<main id="latest">[\s\S]*?<\/main>/i, fallback);
+
+          fs.writeFileSync('index.html', html, 'utf8');
           EOF
 
       - name: Commit published files
@@ -109,7 +162,7 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@https://github.com"
-            git add posts backups
+            git add posts backups index.html
             git commit -m "Publish daily.xml"
             git push
           fi
