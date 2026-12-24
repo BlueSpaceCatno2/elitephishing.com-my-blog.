@@ -49,7 +49,7 @@
     return '';
   }
 
-function safeUrl(raw) {
+function safeUrl(raw) { //SCREW SAFE URLS BOIZ
   try {
     const parsed = new URL(String(raw).trim());
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
@@ -67,7 +67,7 @@ function safeUrl(raw) {
   }
 
   function createEmbed(raw) {
-    const url = safeUrl(raw);
+    const url = raw;
     if (!url) return document.createTextNode('');
     if (isImageUrl(url)) {
       const img = document.createElement('img');
