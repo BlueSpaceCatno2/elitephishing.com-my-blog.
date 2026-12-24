@@ -134,7 +134,7 @@
         return [];
       });
   }
-
+  
   function postToWorker(filePath, entry) {
     return fetch(WORKER_URL, {
       method: 'POST',
@@ -142,16 +142,22 @@
       body: JSON.stringify({ file: filePath, entry: entry })
     })
       .then(function (r) {
-        return r.json().catch(function () {
-          return {};
-        }).then(function (data) {
-          return { ok: r.ok, error: data.error || 'Could not save.' };
+        return r.text().then(function (raw) {
+          let data = {};
+          try {
+            data = JSON.parse(raw);
+          } catch (_) {}
+          return {
+            ok: r.ok,
+            error: data.error || ('HTTP ' + r.status + ': ' + raw.slice(0, 120))
+          };
         });
       })
-      .catch(function () {
-        return { ok: false, error: 'Could not reach comment worker.' };
+      .catch(function (err) {
+        return { ok: false, error: 'Fetch failed: ' + String(err) };
       });
   }
+
 
   function showHumanWarning(onContinue) {
     const settings = loadSettings();
