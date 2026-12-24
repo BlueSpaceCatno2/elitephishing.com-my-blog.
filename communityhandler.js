@@ -230,7 +230,7 @@
     return {
       name: '',
       theme: 'light',
-      font: 'serif',
+      font: 'sans',
       showBlogComments: false,
       skipWarning: false
     };
