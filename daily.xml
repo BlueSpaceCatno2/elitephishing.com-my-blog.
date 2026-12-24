@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <post>
-  <title>Merry Christmas Eve!</title>
-  <subtitle>Ok its ACTUALLY Christmas eve.</subtitle>
+  <title>Wow! Love UTC!</title>
+  <subtitle>Ok, you may notice the fact that there are now 2 invalid christmas eve posts, both made before christmas eve.</subtitle>
   <author>By: Me</author>
   <body>
-##H## Oops! All Christmas!
-    Yep, I madea a christmas eve blog yesterday, not knowing that TODAY was christmas eve! mybad on my part!
-$B- HOWEVER, I DID GET HTTPS WORKING! REAL NETWORK SECURITY BABY!-$B$
-    Well, uhh since I dont remember what I wrote yesterday and its too late to change it, merry pre-Christmas, and a happy new year.
+##H## Why?
+   Its a funny story!
+    The first one was made by accident, me thinking christmas was on the 24th
+    The second one was made when I tried to account for UTC being worse than MST, and ended up sceduling auto-post for ~4:00PM MST, on the same day. The bug has now been corrected, but that was pretty funny!
+    Also, check $C:R- THIS -$C$ out! With the help of the WST page, I can write-preview these correctly so I stop making the classic double $$ wrapper entry! Feel free to try out the WST page, it lets you download your created text as HTML or a .WST file (no you cant load a .wst file yet!)
 
-    Life fact: I ate a 50$ bill once.
-
-    Now, tomarrow, enjoy your christmas service at your churches, and dinners at your homes!
   </body>
 </post>
