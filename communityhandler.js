@@ -2,7 +2,6 @@
   const COOKIE_KEY = 'ep_account';
   const POSTS_KEY = 'ep_community_posts';
   const COMMENTS_KEY = 'ep_blog_comments';
-  const ARCHIVE_KEY = 'ep_archived_blog_comments';
 
   // DONT DECRYPT THIS THIS IS FOR THE PROFANITY FILTER
   const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==QZs9GazNXY', '==AZyFGdzFmY', '=g2Y0lmY', '==wczlGc', '==wajlGZ', '==waj92Y', '=s2YpJHc', 'lh2Y19GZ', '=QXaoNHbsVnY', '==wczF2ajFma', '==Adph2cwlGZ', '==wczFmYtVHZ', '=M3chRnch12c', 'zNXYkFmY'];
@@ -289,8 +288,8 @@
   }
 
   function renderEntries(target, list) {
-target.textContent = '';
-for (const item of list) {
+    target.textContent = '';
+    for (const item of list) {
 const wrap = document.createElement('article');
 wrap.className = 'embed-box';
 wrap.style.marginBottom = '1rem';
@@ -359,8 +358,7 @@ renderEntries(feed, posts);
 }
 function getPostKey() {
 const heading = document.querySelector('main article h2');
-const slug = heading ? heading.textContent.trim() : window.location.pathname;
-return window.location.pathname + '::' + slug;
+return heading ? heading.textContent.trim().toLowerCase() : '';
 }
 function mountBlogComments() {
 const existing = document.getElementById('ep-blog-comments');
@@ -369,10 +367,10 @@ if (document.getElementById('community-form')) return;
 const settings = loadSettings();
 if (!settings.showBlogComments) return;
 const anchor = document.querySelector('main') || document.getElementById('latest');
-if (!anchor) return;
-if (!anchor.querySelector('article')) return;
-showHumanWarning();
+if (!anchor || !anchor.querySelector('article')) return;
 const postKey = getPostKey();
+if (!postKey) return;
+showHumanWarning();
 const section = document.createElement('section');
 section.id = 'ep-blog-comments';
 section.style.marginTop = '2rem';
@@ -388,38 +386,18 @@ const input = document.createElement('textarea');
 input.rows = 3;
 input.placeholder = 'Write a comment (WST supported)';
 form.appendChild(input);
-const controls = document.createElement('div');
 const submitBtn = document.createElement('button');
 submitBtn.type = 'submit';
 submitBtn.textContent = 'Post comment';
-controls.appendChild(submitBtn);
-const archiveBtn = document.createElement('button');
-archiveBtn.type = 'button';
-archiveBtn.textContent = 'Archive comments';
-archiveBtn.style.marginLeft = '0.5rem';
-controls.appendChild(archiveBtn);
-form.appendChild(controls);
+form.appendChild(submitBtn);
 const status = document.createElement('p');
 section.appendChild(form);
 section.appendChild(status);
 const listEl = document.createElement('div');
 section.appendChild(listEl);
-const archivedEl = document.createElement('div');
-section.appendChild(archivedEl);
 function refresh() {
 const all = readJson(COMMENTS_KEY, {});
 renderEntries(listEl, all[postKey] || []);
-const archAll = readJson(ARCHIVE_KEY, {});
-const archList = archAll[postKey] || [];
-archivedEl.textContent = '';
-if (archList.length > 0) {
-const ah = document.createElement('h3');
-ah.textContent = 'Archived Comments';
-archivedEl.appendChild(ah);
-const box = document.createElement('div');
-renderEntries(box, archList);
-archivedEl.appendChild(box);
-}
 }
 form.addEventListener('submit', function (e) {
 e.preventDefault();
@@ -447,18 +425,6 @@ body: body
 writeJson(COMMENTS_KEY, all);
 input.value = '';
 status.textContent = 'Comment posted.';
-refresh();
-});
-archiveBtn.addEventListener('click', function () {
-const all = readJson(COMMENTS_KEY, {});
-const currentList = all[postKey] || [];
-if (currentList.length === 0) return;
-const archAll = readJson(ARCHIVE_KEY, {});
-archAll[postKey] = currentList.concat(archAll[postKey] || []);
-all[postKey] = [];
-writeJson(COMMENTS_KEY, all);
-writeJson(ARCHIVE_KEY, archAll);
-status.textContent = 'Comments archived.';
 refresh();
 });
 refresh();
