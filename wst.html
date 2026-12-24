@@ -36,6 +36,7 @@
       <input type="text" id="wst-filename" value="document.wst">
       <button type="button" id="download-wst">Download .wst</button>
       <button type="button" id="download-html">Download .html</button>
+      <button type="button" id="export-community">Export to Community Posts</button>
     </div>
     <div id="wst-toolbar">
       <button type="button" aria-pressed="false" title="Big" data-open="$M- " data-close=" -$M$">⇪</button>
@@ -141,6 +142,26 @@ $B- no way  -$B$ I just found you bro! $I- Check out this -$I$ $C:B- COOL LINK -
       const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
       const html = `<!doctype html><html><head><meta charset="utf-8"><title>${base}</title></head><body>${preview.innerHTML}</body></html>`;
       download(html, `${base}.html`, 'text/html;charset=utf-8');
+    });
+
+    document.getElementById('export-community').addEventListener('click', () => {
+      const raw = editor.value.replace(/\r\n/g, '\n');
+      const lines = raw.split('\n');
+      let title = '';
+      let body = raw.trim();
+      const firstIdx = lines.findIndex((l) => l.trim().length > 0);
+      if (firstIdx !== -1 && lines[firstIdx].trim().startsWith('##T##')) {
+        title = lines[firstIdx].trim().slice(5).trim();
+        lines.splice(firstIdx, 1);
+        body = lines.join('\n').trim();
+      } else {
+        const base = (filenameInput.value.trim() || '').replace(/\.[^/.]+$/, '');
+        if (base && base.toLowerCase() !== 'document') {
+          title = base;
+        }
+      }
+      localStorage.setItem('ep_wst_export', JSON.stringify({ title, body }));
+      window.location.href = 'community.html';
     });
 
     update();
