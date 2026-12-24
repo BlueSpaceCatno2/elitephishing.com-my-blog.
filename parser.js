@@ -14,6 +14,22 @@
     GREY: 'gray'
   };
 
+  const TOOLS = [
+    { icon: 'B', tag: 'strong', title: 'Bold ($B- ... -$B$)', open: '$B- ', close: ' -$B$' },
+    { icon: 'I', tag: 'em', title: 'Italic ($I- ... -$I$)', open: '$I- ', close: ' -$I$' },
+    { icon: 'U', tag: 'u', title: 'Underline ($U- ... -$U$)', open: '$U- ', close: ' -$U$' },
+    { icon: 'S', tag: 's', title: 'Strikethrough ($S- ... -$S$)', open: '$S- ', close: ' -$S$' },
+    { icon: 'M', tag: 'small', title: 'Small ($M- ... -$M$)', open: '$M- ', close: ' -$M$' },
+    { icon: 'C', title: 'Color ($C:R- ... -$C$)', open: '$C:R- ', close: ' -$C$' },
+    { icon: 'F', title: 'Font size ($F:20- ... -$F$)', open: '$F:20- ', close: ' -$F$' },
+    { icon: 'T', title: 'Title (##T##)', prefix: '##T## ', line: true },
+    { icon: 'ST', title: 'Subtitle (##ST##)', prefix: '##ST## ', line: true },
+    { icon: 'H', title: 'Heading (##H##)', prefix: '##H## ', line: true },
+    { icon: 'SH', title: 'Subheading (##SH##)', prefix: '##SH## ', line: true },
+    { icon: '🔗', title: 'Embed ($E- ... -$E$)', open: '$E- ', close: ' -$E$' },
+    { icon: '🙈', title: 'Hidden (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' }
+  ];
+
   function resolveColor(val) {
     const clean = val.trim();
     if (/^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(clean)) {
@@ -229,5 +245,64 @@
     return `${months[m]} ${d}, ${parts[0]}`;
   }
 
-  window.BlogParser = { renderPost, renderWst, formatDate };
+  function toggleBlock(textarea, tool) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+    const selected = val.slice(start, end);
+
+    if (tool.line) {
+      const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      const hasPrefix = val.slice(lineStart).startsWith(tool.prefix);
+      if (hasPrefix) {
+        textarea.setRangeText('', lineStart, lineStart + tool.prefix.length, 'preserve');
+      } else {
+        textarea.setRangeText(tool.prefix, lineStart, lineStart, 'end');
+      }
+      textarea.focus();
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    const { open, close } = tool;
+    const alreadyWrapped =
+      val.slice(start - open.length, start) === open &&
+      val.slice(end, end + close.length) === close;
+
+    if (alreadyWrapped) {
+      textarea.value = val.slice(0, start - open.length) + selected + val.slice(end + close.length);
+      textarea.setSelectionRange(start - open.length, end - open.length);
+    } else {
+textarea.setRangeText(${open}${selected}${close}, start, end, 'select');
+const innerStart = start + open.length;
+textarea.setSelectionRange(innerStart, innerStart + selected.length);
+}
+textarea.focus();
+textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function attachWstToolbar(toolbarEl, textarea, previewEl) {
+toolbarEl.textContent = '';
+for (const tool of TOOLS) {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.title = tool.title;
+btn.setAttribute('aria-label', tool.title);
+if (tool.tag) {
+const inner = document.createElement(tool.tag);
+inner.textContent = tool.icon;
+btn.appendChild(inner);
+} else {
+btn.textContent = tool.icon;
+}
+btn.addEventListener('click', () => toggleBlock(textarea, tool));
+toolbarEl.appendChild(btn);
+}
+if (previewEl) {
+renderWst(textarea.value, previewEl);
+textarea.addEventListener('input', () => {
+renderWst(textarea.value, previewEl);
+});
+}
+}
+window.BlogParser = { renderPost, renderWst, formatDate, attachWstToolbar };
 })();
