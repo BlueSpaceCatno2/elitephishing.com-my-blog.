@@ -273,9 +273,12 @@
       document.body.style.fontFamily = 'sans-serif';
     } else if (settings.font === 'mono') {
       document.body.style.fontFamily = 'monospace';
+    } else if (settings.font === 'comic') {
+      document.body.style.fontFamily = "'Comic Sans MS', 'Comic Sans', cursive";
     } else {
       document.body.style.fontFamily = 'serif';
     }
+
   }
 
   function toSlug(title) {
@@ -476,7 +479,8 @@
     [
       ['serif', 'Serif'],
       ['sans', 'Sans-serif'],
-      ['mono', 'Monospace']
+      ['mono', 'Monospace'],
+      ['comic', 'Comic Sans']
     ].forEach(function (pair) {
       const opt = document.createElement('option');
       opt.value = pair[0];
