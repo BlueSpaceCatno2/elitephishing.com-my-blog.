@@ -2,60 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WST - ElitePhishing.com, Brians Blog.</title>
 </head>
 <body>
-  <header>
-    <h1>ElitePhishing.com, my blog.</h1>
-    <p>By: Brian, the coolest dude on the internet.</p>
-    <nav>
-      <a href="index.html">Latest</a>
-      <a href="archive.html">Past Blogs</a>
-      <a href="about-me.html">About Me</a>
-      <a href="community.html">Community</a>
-      <a href="wst.html">WST</a>
-    </nav>
-  </header>
+  <center>
+    <header>
+      <h1>ElitePhishing.com, my blog.</h1>
+      <p>By: Brian, the coolest dude on the internet.</p>
+      <nav>
+        <a href="index.html">Latest</a>
+        <a href="archive.html">Past Blogs</a>
+        <a href="about-me.html">About Me</a>
+        <a href="community.html">Community</a>
+        <a href="wst.html" aria-current="page">WST</a>
+      </nav>
+    </header>
 
-  <main>
-    <p>document.wst</p>
-    <p>
-      <button type="button" id="downloadWst">Download .wst</button>
-      <button type="button" id="downloadHtml">Download .html</button>
-    </p>
-    <div id="wstToolbar" role="toolbar" aria-label="WST formatting"></div>
-    <textarea id="wstEditor" rows="16" cols="80">this will be some text $M- this text will appear very big -$M$ $B- this text will appear very small -$B$ $S- this text will not be struck through -$S$ $I- this text will not be italic -$I$ $U- this text will not be underlined -$U$ $C:G- this text will not be green -$C$ $C:G;B- this text is not green bold text -$B$ $B- no way -$B$ I just found you bro! $I- Check out this -$I$ $C:B- COOL LINK -$C$ $M- I FOUND! \/ \/ \/-$M$ $E- https://en.wikipedia.org/wiki/Matrox_G200 -$E$ WOW! ITS SO $C:R- COOL -$C$ ##H## this text is not a header ##SH## this text is not a subheader %%HI%% Ha ha you cant see this! %%E%% https://en.wikipedia.org/wiki/Matrox_G200</textarea>
-    <div id="wstPreview"></div>
-  </main>
+    <hr>
+
+    <main>
+      <p>
+        <input type="text" id="wst-filename" value="document.wst">
+        <button type="button" id="download-wst">Download .wst</button>
+        <button type="button" id="download-html">Download .html</button>
+      </p>
+
+      <p id="wst-toolbar">
+        <button type="button" data-open="$M- " data-close=" -$M$" title="Big">M</button>
+        <button type="button" data-open="$B- " data-close=" -$B$" title="Small / Bold">B</button>
+        <button type="button" data-open="$S- " data-close=" -$S$" title="Strikethrough">S</button>
+        <button type="button" data-open="$I- " data-close=" -$I$" title="Italic">I</button>
+        <button type="button" data-open="$U- " data-close=" -$U$" title="Underline">U</button>
+        <button type="button" data-open="$C:R- " data-close=" -$C$" title="Red">R</button>
+        <button type="button" data-open="$C:G- " data-close=" -$C$" title="Green">G</button>
+        <button type="button" data-open="$C:B- " data-close=" -$C$" title="Blue">BL</button>
+        <button type="button" data-open="$C:G;B- " data-close=" -$B$" title="Green Bold">GB</button>
+        <button type="button" data-open="$E- " data-close=" -$E$" title="Embed Link">E</button>
+        <button type="button" data-open="##H## " data-close="" title="Header">H</button>
+        <button type="button" data-open="##SH## " data-close="" title="Subheader">SH</button>
+        <button type="button" data-open="%%HI%% " data-close="" title="Hide Line">HI</button>
+        <button type="button" data-open="%%E%% " data-close="" title="Raw Embed">%%E</button>
+      </p>
+
+      <p>
+        <textarea id="wst-editor" rows="12" cols="72" spellcheck="false">this will be some text
+$M- this text will appear very big -$M$
+$B- this text will appear very small -$B$
+$S- this text will not be struck through -$S$
+$I- this text will not be italic -$I$
+$U- this text will not be underlined -$U$
+$C:G- this text will not be green -$C$
+$C:G;B- this text is not green bold text -$B$
+$B- no way  -$B$ I just found you bro! $I- Check out this -$I$ $C:B- COOL LINK -$C$ $M- I FOUND! \/ \/ \/-$M$ $E- https://en.wikipedia.org/wiki/Matrox_G200 -$E$ WOW! ITS SO $C:R- COOL -$C$
+##H## this text is not a header
+##SH## this text is not a subheader
+%%HI%% Ha ha you cant see this!
+%%E%% https://en.wikipedia.org/wiki/Matrox_G200</textarea>
+      </p>
+
+      <hr>
+
+      <div id="wst-preview"></div>
+    </main>
+
+    <footer>
+      <p></p>
+    </footer>
+  </center>
 
   <script src="parser.js"></script>
   <script>
-    (function () {
-      const toolbar = document.getElementById('wstToolbar');
-      const editor = document.getElementById('wstEditor');
-      const preview = document.getElementById('wstPreview');
+    const editor = document.getElementById('wst-editor');
+    const preview = document.getElementById('wst-preview');
+    const filenameInput = document.getElementById('wst-filename');
+    const activeBlocks = new Set();
 
-      window.BlogParser.attachWstToolbar(toolbar, editor, preview);
+    function update() {
+      window.BlogParser.renderPost({ body: editor.value }, preview);
+      const header = preview.querySelector('header');
+      if (header) header.remove();
+    }
 
-      function triggerDownload(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
+    function download(content, name, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-      document.getElementById('downloadWst').addEventListener('click', function () {
-        triggerDownload('document.wst', editor.value, 'text/plain;charset=utf-8');
+    document.querySelectorAll('#wst-toolbar button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const open = btn.dataset.open;
+        const close = btn.dataset.close;
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const value = editor.value;
+
+        if (start !== end) {
+          const selected = value.slice(start, end);
+          editor.value = value.slice(0, start) + open + selected + close + value.slice(end);
+        } else if (!close || !activeBlocks.has(open)) {
+          editor.value = value.slice(0, start) + open + value.slice(end);
+          if (close) activeBlocks.add(open);
+        } else {
+          editor.value = value.slice(0, start) + close + value.slice(end);
+          activeBlocks.delete(open);
+        }
+
+        editor.focus();
+        update();
       });
+    });
 
-      document.getElementById('downloadHtml').addEventListener('click', function () {
-        const doc = '<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>document</title></head>\n<body>\n' + preview.innerHTML + '\n</body>\n</html>\n';
-        triggerDownload('document.html', doc, 'text/html;charset=utf-8');
-      });
-    })();
+    editor.addEventListener('input', update);
+
+    document.getElementById('download-wst').addEventListener('click', () => {
+      const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
+      download(editor.value, `${base}.wst`, 'text/plain;charset=utf-8');
+    });
+
+    document.getElementById('download-html').addEventListener('click', () => {
+      const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${base}</title></head><body><center>${preview.innerHTML}</center></body></html>`;
+      download(html, `${base}.html`, 'text/html;charset=utf-8');
+    });
+
+    update();
   </script>
+  <script src="communityhandler.js"></script>
 </body>
 </html>
