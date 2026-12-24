@@ -1,12 +1,8 @@
-
-Updated communityhandler.js
-
-js
 (function () {
   const COOKIE_KEY = 'ep_account';
   const COMMENTS_DIR = 'comments';
   const COMMUNITY_FILE = 'comments/community.json';
-  const SUBMIT_ENDPOINT = '';
+  const WORKER_URL = 'https://workers.dev';
 
   // DONT DECRYPT THIS THIS IS FOR THE PROFANITY FILTER
   const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==QZs9GazNXY', '==AZyFGdzFmY', '=g2Y0lmY', '==wczlGc', '==wajlGZ', '==waj92Y', '=s2YpJHc', 'lh2Y19GZ', '=QXaoNHbsVnY', '==wczF2ajFma', '==Adph2cwlGZ', '==wczFmYtVHZ', '=M3chRnch12c', 'zNXYkFmY'];
@@ -125,7 +121,7 @@ js
     return slug ? COMMENTS_DIR + '/' + slug + '.json' : '';
   }
 
-  function fetchCommentFile(filePath) {
+  function loadCommentFile(filePath) {
     return fetch(filePath + '?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) return [];
@@ -139,15 +135,22 @@ js
       });
   }
 
-  function submitCommentEntry(filePath, entry) {
-    if (!SUBMIT_ENDPOINT) return Promise.resolve({ ok: true, remote: false });
-    return fetch(SUBMIT_ENDPOINT, {
+  function postToWorker(filePath, entry) {
+    return fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ file: filePath, entry: entry })
-    }).then(function (r) {
-      return { ok: r.ok, remote: true };
-    });
+    })
+      .then(function (r) {
+        return r.json().catch(function () {
+          return {};
+        }).then(function (data) {
+          return { ok: r.ok, error: data.error || 'Could not save.' };
+        });
+      })
+      .catch(function () {
+        return { ok: false, error: 'Could not reach comment worker.' };
+      });
   }
 
   function showHumanWarning(onContinue) {
@@ -290,9 +293,9 @@ js
     fontLabel.appendChild(fontSelect);
     settingsArea.appendChild(fontLabel);
 
-    const blogCommentsLabel = document.createElement('label');
-    const blogCommentsCb = document.createElement('input');
-    blogCommentsCb.type = 'checkbox';
+const blogCommentsLabel = document.createElement('label');
+const blogCommentsCb = document.createElement('input');
+blogCommentsCb.type = 'checkbox';
 blogCommentsCb.checked = Boolean(settings.showBlogComments);
 blogCommentsCb.addEventListener('change', function () {
 const next = loadSettings();
@@ -351,7 +354,7 @@ const status = document.getElementById('community-status');
 const titleInput = document.getElementById('community-title');
 const bodyInput = document.getElementById('community-body');
 let posts = [];
-fetchCommentFile(COMMUNITY_FILE).then(function (loaded) {
+loadCommentFile(COMMUNITY_FILE).then(function (loaded) {
 posts = loaded;
 renderEntries(feed, posts);
 });
@@ -377,9 +380,9 @@ author: settings.name,
 date: todayYmd(),
 body: body
 };
-submitCommentEntry(COMMUNITY_FILE, entry).then(function (res) {
+postToWorker(COMMUNITY_FILE, entry).then(function (res) {
 if (!res.ok) {
-status.textContent = 'Could not save post.';
+status.textContent = res.error;
 return;
 }
 posts.unshift(entry);
@@ -426,7 +429,7 @@ section.appendChild(status);
 const listEl = document.createElement('div');
 section.appendChild(listEl);
 let comments = [];
-fetchCommentFile(filePath).then(function (loaded) {
+loadCommentFile(filePath).then(function (loaded) {
 comments = loaded;
 renderEntries(listEl, comments);
 });
@@ -451,9 +454,9 @@ author: current.name,
 date: todayYmd(),
 body: body
 };
-submitCommentEntry(filePath, entry).then(function (res) {
+postToWorker(filePath, entry).then(function (res) {
 if (!res.ok) {
-status.textContent = 'Could not save comment.';
+status.textContent = res.error;
 return;
 }
 comments.unshift(entry);
