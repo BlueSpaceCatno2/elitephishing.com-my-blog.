@@ -11,6 +11,9 @@
     nav a[aria-current="page"] { font-weight: bold; }
     address { display: inline; font-style: normal; }
     .embed-box { border: 1px solid; padding: 0.5rem; max-width: 100%; overflow-wrap: anywhere; }
+    #community-wst-toolbar { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    #community-body { font-family: monospace; }
+    #community-wst-preview { border: 1px solid; padding: 0.75rem; min-height: 4rem; }
   </style>
 </head>
 <body>
@@ -30,7 +33,12 @@
     <h2>Community Blogs</h2>
     <form id="community-form" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;">
       <input id="community-title" type="text" placeholder="Blog title" required>
+      <div id="community-wst-toolbar"></div>
       <textarea id="community-body" rows="6" placeholder="Write your OWN blog (With the WST formatting, of course)" required></textarea>
+      <details open>
+        <summary>Live WST Preview</summary>
+        <div id="community-wst-preview"></div>
+      </details>
       <button type="submit">Post   Blog</button>
     </form>
     <p id="community-status"></p>
