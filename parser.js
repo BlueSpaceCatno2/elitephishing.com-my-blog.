@@ -14,6 +14,9 @@
     GREY: 'gray'
   };
 
+  const MAX_IMAGE_WIDTH = 480;
+  const MAX_IMAGE_HEIGHT = 360;
+
   const TOOLS = [
     { icon: 'B', tag: 'strong', title: 'Bold ($B- ... -$B$)', open: '$B- ', close: ' -$B$' },
     { icon: 'I', tag: 'em', title: 'Italic ($I- ... -$I$)', open: '$I- ', close: ' -$I$' },
@@ -24,7 +27,7 @@
     { icon: 'F', title: 'Font size ($F:20- ... -$F$)', open: '$F:20- ', close: ' -$F$' },
     { icon: 'T', title: 'Title (##T##)', prefix: '##T## ', line: true },
     { icon: 'ST', title: 'Subtitle (##ST##)', prefix: '##ST## ', line: true },
-    { icon: 'H', title: 'Heading (##H##)', prefix: '##H## ', line: true }, 
+    { icon: 'H', title: 'Heading (##H##)', prefix: '##H## ', line: true },
     { icon: 'SH', title: 'Subheading (##SH##)', prefix: '##SH## ', line: true }, //SH no evil
     { icon: '🔗', title: 'Embed ($E- ... -$E$)', open: '$E- ', close: ' -$E$' }, //link no evil?
     { icon: '🙈', title: 'Hidden (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' } //see no evil
@@ -44,38 +47,52 @@
 
   function resolveFontSize(val) {
     const clean = val.trim();
-    if (/^\d+(\.\d+)?$/.test(clean)) return `${clean}px`;
-    if (/^\d+(\.\d+)?(px|em|rem|%)$/i.test(clean)) return clean;
-    return '';
-  }
-
-function safeUrl(raw) { //SCREW SAFE URLS BOIZ
-  try {
-    const parsed = new URL(String(raw).trim());
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.href;
+    const numOnly = clean.match(/^(\d+(?:\.\d+)?)$/);
+    if (numOnly) {
+      const clamped = Math.max(8, Math.min(48, parseFloat(numOnly[1])));
+      return `${clamped}px`;
     }
-  } catch {
+    const withUnit = clean.match(/^(\d+(?:\.\d+)?)(px|em|rem|%)$/i);
+    if (withUnit) {
+      const num = parseFloat(withUnit[1]);
+      const unit = withUnit[2].toLowerCase();
+      if (unit === 'px') return `${Math.max(8, Math.min(48, num))}px`;
+      if (unit === 'em' || unit === 'rem') return `${Math.max(0.5, Math.min(3, num))}${unit}`;
+      if (unit === '%') return `${Math.max(50, Math.min(300, num))}%`;
+    }
     return '';
   }
-  return '';
-}
 
+  function safeUrl(raw) { //SCREW SAFE URLS BOIZ
+    try {
+      const parsed = new URL(String(raw).trim());
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.href;
+      }
+    } catch (_) {
+      return '';
+    }
+    return '';
+  }
 
   function isImageUrl(url) {
     return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
   }
 
   function createEmbed(raw) {
-    const url = raw;
+    const url = safeUrl(raw);
     if (!url) return document.createTextNode('');
     if (isImageUrl(url)) {
       const img = document.createElement('img');
       img.src = url;
       img.alt = '';
-      img.style.maxWidth = '100%';
-      img.style.maxHeight = '360px';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.style.maxWidth = `min(100%, ${MAX_IMAGE_WIDTH}px)`;
+      img.style.maxHeight = `${MAX_IMAGE_HEIGHT}px`;
+      img.style.width = 'auto';
       img.style.height = 'auto';
+      img.style.objectFit = 'contain';
       img.style.display = 'block';
       return img;
     }
@@ -278,36 +295,38 @@ function safeUrl(raw) { //SCREW SAFE URLS BOIZ
       textarea.value = val.slice(0, start - open.length) + selected + val.slice(end + close.length);
       textarea.setSelectionRange(start - open.length, end - open.length);
     } else {
-textarea.setRangeText(`${open}${selected}${close}`, start, end, 'select');
-const innerStart = start + open.length;
-textarea.setSelectionRange(innerStart, innerStart + selected.length);
-}
-textarea.focus();
-textarea.dispatchEvent(new Event('input', { bubbles: true }));
-}
-function attachWstToolbar(toolbarEl, textarea, previewEl) {
-toolbarEl.textContent = '';
-for (const tool of TOOLS) {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.title = tool.title;
-btn.setAttribute('aria-label', tool.title);
-if (tool.tag) {
-const inner = document.createElement(tool.tag);
-inner.textContent = tool.icon;
-btn.appendChild(inner);
-} else {
-btn.textContent = tool.icon;
-}
-btn.addEventListener('click', () => toggleBlock(textarea, tool));
-toolbarEl.appendChild(btn);
-}
-if (previewEl) {
-renderWst(textarea.value, previewEl);
-textarea.addEventListener('input', () => {
-renderWst(textarea.value, previewEl);
-});
-}
-}
-window.BlogParser = { renderPost, renderWst, formatDate, attachWstToolbar };
+      textarea.setRangeText(`${open}${selected}${close}`, start, end, 'select');
+      const innerStart = start + open.length;
+      textarea.setSelectionRange(innerStart, innerStart + selected.length);
+    }
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function attachWstToolbar(toolbarEl, textarea, previewEl) {
+    toolbarEl.textContent = '';
+    for (const tool of TOOLS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.title = tool.title;
+      btn.setAttribute('aria-label', tool.title);
+      if (tool.tag) {
+        const inner = document.createElement(tool.tag);
+        inner.textContent = tool.icon;
+        btn.appendChild(inner);
+      } else {
+        btn.textContent = tool.icon;
+      }
+      btn.addEventListener('click', () => toggleBlock(textarea, tool));
+      toolbarEl.appendChild(btn);
+    }
+    if (previewEl) {
+      renderWst(textarea.value, previewEl);
+      textarea.addEventListener('input', () => {
+        renderWst(textarea.value, previewEl);
+      });
+    }
+  }
+
+  window.BlogParser = { renderPost, renderWst, formatDate, attachWstToolbar };
 })();
