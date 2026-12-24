@@ -70,7 +70,7 @@
   }
 
   function parseInline(text, container) {
-    const tokenRe = /\$([A-Za-z0-9:,.; ]+)-\s*([\s\S]*?)\s*-\$([A-Z]+)\$|%%E%%\s*(\S+)|%%HI%%([\s\S]*?)%%HI%%/g;
+    const tokenRe = /\$E-\s*([\s\S]*?)\s*-\$E\$|\$([A-Za-z0-9:,.; #]+)-\s*([\s\S]*?)\s*-\$([A-Z]+)\$|%%E%%\s*(\S+)|%%HI%%([\s\S]*?)%%HI%%/g;
     let lastIndex = 0;
     let match;
 
@@ -80,12 +80,18 @@
       }
 
       if (match[1] !== undefined) {
-        const specParts = match[1].split(';').map((s) => s.trim()).filter(Boolean);
-        const inner = match[2];
-        const closeTag = match[3];
-        const flags = new Set([closeTag]);
+        container.appendChild(createEmbed(match[1]));
+      } else if (match[2] !== undefined) {
+        const specParts = match[2].split(';').map((s) => s.trim()).filter(Boolean);
+        const inner = match[3];
+        const closeTag = match[4].toUpperCase();
+        const flags = new Set();
         let color = '';
         let fontSize = '';
+
+        if (closeTag !== 'C' && closeTag !== 'F') {
+          flags.add(closeTag);
+        }
 
         for (const part of specParts) {
           if (/^C:/i.test(part)) {
@@ -101,22 +107,26 @@
         if (flags.has('B')) el = document.createElement('strong');
         else if (flags.has('S')) el = document.createElement('s');
         else if (flags.has('M')) el = document.createElement('small');
+        else if (flags.has('I')) el = document.createElement('em');
+        else if (flags.has('U')) el = document.createElement('u');
         else el = document.createElement('span');
 
         if (flags.has('B') && el.tagName !== 'STRONG') el.style.fontWeight = 'bold';
         if (flags.has('S') && el.tagName !== 'S') el.style.textDecoration = 'line-through';
         if (flags.has('M') && el.tagName !== 'SMALL') el.style.fontSize = '0.8em';
+        if (flags.has('I') && el.tagName !== 'EM') el.style.fontStyle = 'italic';
+        if (flags.has('U') && el.tagName !== 'U') el.style.textDecoration = el.style.textDecoration ? `${el.style.textDecoration} underline` : 'underline';
         if (color) el.style.color = color;
         if (fontSize) el.style.fontSize = fontSize;
 
         parseInline(inner, el);
         container.appendChild(el);
-      } else if (match[4] !== undefined) {
-        container.appendChild(createEmbed(match[4]));
       } else if (match[5] !== undefined) {
+        container.appendChild(createEmbed(match[5]));
+      } else if (match[6] !== undefined) {
         const hidden = document.createElement('span');
         hidden.hidden = true;
-        hidden.textContent = match[5];
+        hidden.textContent = match[6];
         container.appendChild(hidden);
       }
 
@@ -144,8 +154,19 @@
         const h4 = document.createElement('h4');
         parseInline(line.slice(5).trim(), h4);
         container.appendChild(h4);
+      } else if (line.startsWith('##T##')) {
+        const h2 = document.createElement('h2');
+        parseInline(line.slice(5).trim(), h2);
+        container.appendChild(h2);
+      } else if (line.startsWith('##ST##')) {
+        const h3 = document.createElement('h3');
+        parseInline(line.slice(6).trim(), h3);
+        container.appendChild(h3);
       } else if (line.startsWith('%%E%%')) {
         container.appendChild(createEmbed(line.slice(5).trim()));
+      } else if (/^\$E-\s*[\s\S]*?\s*-\$E\$$/.test(line)) {
+        const innerUrl = line.replace(/^\$E-\s*|\s*-\$E\$$/g, '');
+        container.appendChild(createEmbed(innerUrl));
       } else {
         const p = document.createElement('p');
         parseInline(line, p);
@@ -168,11 +189,11 @@
     const header = document.createElement('header');
 
     const h2 = document.createElement('h2');
-    h2.textContent = post.title || '';
+    parseInline(post.title || '', h2);
     header.appendChild(h2);
 
     const h3 = document.createElement('h3');
-    h3.textContent = post.subtitle || '';
+    parseInline(post.subtitle || '', h3);
     header.appendChild(h3);
 
     const meta = document.createElement('p');
