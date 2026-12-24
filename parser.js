@@ -24,10 +24,10 @@
     { icon: 'F', title: 'Font size ($F:20- ... -$F$)', open: '$F:20- ', close: ' -$F$' },
     { icon: 'T', title: 'Title (##T##)', prefix: '##T## ', line: true },
     { icon: 'ST', title: 'Subtitle (##ST##)', prefix: '##ST## ', line: true },
-    { icon: 'H', title: 'Heading (##H##)', prefix: '##H## ', line: true },
-    { icon: 'SH', title: 'Subheading (##SH##)', prefix: '##SH## ', line: true },
-    { icon: '🔗', title: 'Embed ($E- ... -$E$)', open: '$E- ', close: ' -$E$' },
-    { icon: '🙈', title: 'Hidden (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' }
+    { icon: 'H', title: 'Heading (##H##)', prefix: '##H## ', line: true }, 
+    { icon: 'SH', title: 'Subheading (##SH##)', prefix: '##SH## ', line: true }, //SH no evil
+    { icon: '🔗', title: 'Embed ($E- ... -$E$)', open: '$E- ', close: ' -$E$' }, //link no evil?
+    { icon: '🙈', title: 'Hidden (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' } //see no evil
   ];
 
   function resolveColor(val) {
