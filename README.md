@@ -1,6 +1,20 @@
+My open source blog program, feel free to visit the site, read my blogs, comment, post blog, and more!
 
-(for me)
-style commands:
+More of a test of what CAN be done these days with (mostly) free tools than anything else. Hyper secure, with salted hash encrypted IP validation, rate limiting, profanity filtering, etc.
+
+
+
+
+
+
+
+
+
+
+
+
+
+WST style commands:
 
 Wrap (both sides)
 
