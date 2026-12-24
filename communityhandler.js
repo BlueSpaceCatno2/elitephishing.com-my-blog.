@@ -2,7 +2,7 @@
   const COOKIE_KEY = 'ep_account';
   const COMMENTS_DIR = 'comments';
   const COMMUNITY_FILE = 'comments/community.json';
-  const WORKER_URL = 'https://workers.dev';
+  const WORKER_URL = 'elitephishing-com-my-blog.brian-0eb.workers.dev';
 
   // DONT DECRYPT THIS THIS IS FOR THE PROFANITY FILTER
   const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==QZs9GazNXY', '==AZyFGdzFmY', '=g2Y0lmY', '==wczlGc', '==wajlGZ', '==waj92Y', '=s2YpJHc', 'lh2Y19GZ', '=QXaoNHbsVnY', '==wczF2ajFma', '==Adph2cwlGZ', '==wczFmYtVHZ', '=M3chRnch12c', 'zNXYkFmY'];
