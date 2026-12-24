@@ -30,7 +30,7 @@
     { icon: 'H', title: 'Heading (##H##)', prefix: '##H## ', line: true },
     { icon: 'SH', title: 'Subheading (##SH##)', prefix: '##SH## ', line: true }, //SH no evil
     { icon: '🔗', title: 'Embed ($E- ... -$E$)', open: '$E- ', close: ' -$E$' }, //link no evil?
-    { icon: '🙈', title: 'Hidden (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' } //see no evil
+    { icon: '🙈', title: 'See no damn evil! (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' } //see no evil
   ];
 
   function resolveColor(val) {
