@@ -138,7 +138,7 @@
   function postToWorker(filePath, entry) {
     return fetch(WORKER_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({ file: filePath, entry: entry })
     })
       .then(function (r) {
@@ -157,6 +157,7 @@
         return { ok: false, error: 'Fetch failed: ' + String(err) };
       });
   }
+
 
 
   function showHumanWarning(onContinue) {
