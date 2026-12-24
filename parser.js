@@ -273,7 +273,7 @@
       textarea.value = val.slice(0, start - open.length) + selected + val.slice(end + close.length);
       textarea.setSelectionRange(start - open.length, end - open.length);
     } else {
-textarea.setRangeText(${open}${selected}${close}, start, end, 'select');
+textarea.setRangeText(`${open}${selected}${close}`, start, end, 'select');
 const innerStart = start + open.length;
 textarea.setSelectionRange(innerStart, innerStart + selected.length);
 }
