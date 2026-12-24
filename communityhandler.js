@@ -1,7 +1,12 @@
+
+Updated communityhandler.js
+
+js
 (function () {
   const COOKIE_KEY = 'ep_account';
-  const POSTS_KEY = 'ep_community_posts';
-  const COMMENTS_KEY = 'ep_blog_comments';
+  const COMMENTS_DIR = 'comments';
+  const COMMUNITY_FILE = 'comments/community.json';
+  const SUBMIT_ENDPOINT = '';
 
   // DONT DECRYPT THIS THIS IS FOR THE PROFANITY FILTER
   const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==QZs9GazNXY', '==AZyFGdzFmY', '=g2Y0lmY', '==wczlGc', '==wajlGZ', '==waj92Y', '=s2YpJHc', 'lh2Y19GZ', '=QXaoNHbsVnY', '==wczF2ajFma', '==Adph2cwlGZ', '==wczFmYtVHZ', '=M3chRnch12c', 'zNXYkFmY'];
@@ -107,19 +112,42 @@
     }
   }
 
-  function readJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
-      return fallback;
-    }
+  function toSlug(title) {
+    return String(title || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
-  function writeJson(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (_) {}
+  function getCommentFilePath() {
+    const heading = document.querySelector('main article h2');
+    const slug = heading ? toSlug(heading.textContent.trim()) : '';
+    return slug ? COMMENTS_DIR + '/' + slug + '.json' : '';
+  }
+
+  function fetchCommentFile(filePath) {
+    return fetch(filePath + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) return [];
+        return r.json();
+      })
+      .then(function (data) {
+        return Array.isArray(data) ? data : [];
+      })
+      .catch(function () {
+        return [];
+      });
+  }
+
+  function submitCommentEntry(filePath, entry) {
+    if (!SUBMIT_ENDPOINT) return Promise.resolve({ ok: true, remote: false });
+    return fetch(SUBMIT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: filePath, entry: entry })
+    }).then(function (r) {
+      return { ok: r.ok, remote: true };
+    });
   }
 
   function showHumanWarning(onContinue) {
@@ -265,31 +293,28 @@
     const blogCommentsLabel = document.createElement('label');
     const blogCommentsCb = document.createElement('input');
     blogCommentsCb.type = 'checkbox';
-    blogCommentsCb.checked = Boolean(settings.showBlogComments);
-    blogCommentsCb.addEventListener('change', function () {
-      const next = loadSettings();
-      next.showBlogComments = blogCommentsCb.checked;
-      saveSettings(next);
-      mountBlogComments();
-    });
-    blogCommentsLabel.appendChild(blogCommentsCb);
-    blogCommentsLabel.appendChild(document.createTextNode(' show comments on blogs'));
-    settingsArea.appendChild(blogCommentsLabel);
-
-    settingsBtn.addEventListener('click', function () {
-      const opening = settingsArea.hidden;
-      settingsArea.hidden = !opening;
-      settingsArea.style.display = opening ? 'flex' : 'none';
-    });
-
-    panel.appendChild(settingsArea);
-    details.appendChild(panel);
-    document.body.insertBefore(details, document.body.firstChild);
-  }
-
-  function renderEntries(target, list) {
-    target.textContent = '';
-    for (const item of list) {
+blogCommentsCb.checked = Boolean(settings.showBlogComments);
+blogCommentsCb.addEventListener('change', function () {
+const next = loadSettings();
+next.showBlogComments = blogCommentsCb.checked;
+saveSettings(next);
+mountBlogComments();
+});
+blogCommentsLabel.appendChild(blogCommentsCb);
+blogCommentsLabel.appendChild(document.createTextNode(' show comments on blogs'));
+settingsArea.appendChild(blogCommentsLabel);
+settingsBtn.addEventListener('click', function () {
+const opening = settingsArea.hidden;
+settingsArea.hidden = !opening;
+settingsArea.style.display = opening ? 'flex' : 'none';
+});
+panel.appendChild(settingsArea);
+details.appendChild(panel);
+document.body.insertBefore(details, document.body.firstChild);
+}
+function renderEntries(target, list) {
+target.textContent = '';
+for (const item of list) {
 const wrap = document.createElement('article');
 wrap.className = 'embed-box';
 wrap.style.marginBottom = '1rem';
@@ -325,7 +350,11 @@ showHumanWarning();
 const status = document.getElementById('community-status');
 const titleInput = document.getElementById('community-title');
 const bodyInput = document.getElementById('community-body');
-renderEntries(feed, readJson(POSTS_KEY, []));
+let posts = [];
+fetchCommentFile(COMMUNITY_FILE).then(function (loaded) {
+posts = loaded;
+renderEntries(feed, posts);
+});
 form.addEventListener('submit', function (e) {
 e.preventDefault();
 const settings = loadSettings();
@@ -341,24 +370,25 @@ if (blocked) {
 status.textContent = blocked;
 return;
 }
-const posts = readJson(POSTS_KEY, []);
-posts.unshift({
+const entry = {
 title: title,
 subtitle: 'Community Blog',
 author: settings.name,
 date: todayYmd(),
 body: body
-});
-writeJson(POSTS_KEY, posts);
+};
+submitCommentEntry(COMMUNITY_FILE, entry).then(function (res) {
+if (!res.ok) {
+status.textContent = 'Could not save post.';
+return;
+}
+posts.unshift(entry);
 titleInput.value = '';
 bodyInput.value = '';
 status.textContent = 'Posted.';
 renderEntries(feed, posts);
 });
-}
-function getPostKey() {
-const heading = document.querySelector('main article h2');
-return heading ? heading.textContent.trim().toLowerCase() : '';
+});
 }
 function mountBlogComments() {
 const existing = document.getElementById('ep-blog-comments');
@@ -368,8 +398,8 @@ const settings = loadSettings();
 if (!settings.showBlogComments) return;
 const anchor = document.querySelector('main') || document.getElementById('latest');
 if (!anchor || !anchor.querySelector('article')) return;
-const postKey = getPostKey();
-if (!postKey) return;
+const filePath = getCommentFilePath();
+if (!filePath) return;
 showHumanWarning();
 const section = document.createElement('section');
 section.id = 'ep-blog-comments';
@@ -395,10 +425,11 @@ section.appendChild(form);
 section.appendChild(status);
 const listEl = document.createElement('div');
 section.appendChild(listEl);
-function refresh() {
-const all = readJson(COMMENTS_KEY, {});
-renderEntries(listEl, all[postKey] || []);
-}
+let comments = [];
+fetchCommentFile(filePath).then(function (loaded) {
+comments = loaded;
+renderEntries(listEl, comments);
+});
 form.addEventListener('submit', function (e) {
 e.preventDefault();
 const current = loadSettings();
@@ -413,21 +444,24 @@ if (blocked) {
 status.textContent = blocked;
 return;
 }
-const all = readJson(COMMENTS_KEY, {});
-if (!all[postKey]) all[postKey] = [];
-all[postKey].unshift({
+const entry = {
 title: '',
 subtitle: '',
 author: current.name,
 date: todayYmd(),
 body: body
-});
-writeJson(COMMENTS_KEY, all);
+};
+submitCommentEntry(filePath, entry).then(function (res) {
+if (!res.ok) {
+status.textContent = 'Could not save comment.';
+return;
+}
+comments.unshift(entry);
 input.value = '';
 status.textContent = 'Comment posted.';
-refresh();
+renderEntries(listEl, comments);
 });
-refresh();
+});
 anchor.insertAdjacentElement('afterend', section);
 }
 document.addEventListener('DOMContentLoaded', function () {
@@ -437,11 +471,11 @@ mountCommunityPage();
 mountBlogComments();
 const mainEl = document.querySelector('main');
 if (mainEl && !document.getElementById('community-form')) {
-let lastKey = getPostKey();
+let lastFile = getCommentFilePath();
 const observer = new MutationObserver(function () {
-const nextKey = getPostKey();
-if (nextKey !== lastKey) {
-lastKey = nextKey;
+const nextFile = getCommentFilePath();
+if (nextFile !== lastFile) {
+lastFile = nextFile;
 mountBlogComments();
 }
 });
