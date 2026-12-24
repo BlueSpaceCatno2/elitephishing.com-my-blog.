@@ -4,10 +4,9 @@
   const COMMENTS_KEY = 'ep_blog_comments';
   const ARCHIVE_KEY = 'ep_archived_blog_comments';
 
-  // DONT READ THESE THIS IS THE PROFANITY FILTER
+  // DONT DECRYPT THIS THIS IS FOR THE PROFANITY FILTER
   const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==QZs9GazNXY', '==AZyFGdzFmY', '=g2Y0lmY', '==wczlGc', '==wajlGZ', '==waj92Y', '=s2YpJHc', 'lh2Y19GZ', '=QXaoNHbsVnY', '==wczF2ajFma', '==Adph2cwlGZ', '==wczFmYtVHZ', '=M3chRnch12c', 'zNXYkFmY'];
   const SEVERE_LIST = ['==wajVnZ', 'yV2ajVnZ', '==wZul2ajVnZ', 'yV2ajVnZyVGa09Wb', 'kV2ajVnZ', '==AduV3Y', '==AdhdHd', 'yV2auF2d', '==Ad1x2c', '=Umcvh2d', '=smbht2c', 'kJXY0Vmc', '=QWZkJXY0Vmc'];
-
 
   const MILD_MESSAGES = [
     'Whoa there man, you kiss your mother with that?',
@@ -25,7 +24,7 @@
     'Dude, cmon, really?',
     'Editor in Chief here: well, we dont have one, but what the hell man?',
     'Holy crap dude, on my site? Crap on your own.',
-    'Lets keep it, well, better than that!'
+    'Lets keep it, well, better than that!',
     'Zero tolerance on that.',
     'Why would you even try that on my website?',
     'Your lucky im not just IP banning that'
@@ -90,12 +89,15 @@
   }
 
   function applySettings(settings) {
-    if (settings.theme === 'dark') {
-      document.body.style.backgroundColor = '#111';
-      document.body.style.color = '#eee';
-    } else {
-      document.body.style.backgroundColor = '#fff';
-      document.body.style.color = '#000';
+    const isDark = settings.theme === 'dark';
+    const bg = isDark ? '#111' : '#fff';
+    const fg = isDark ? '#eee' : '#000';
+    document.body.style.backgroundColor = bg;
+    document.body.style.color = fg;
+    const menu = document.getElementById('ep-account-menu');
+    if (menu) {
+      menu.style.backgroundColor = bg;
+      menu.style.color = fg;
     }
     if (settings.font === 'sans') {
       document.body.style.fontFamily = 'sans-serif';
@@ -175,7 +177,8 @@
     details.style.zIndex = '100';
     details.style.border = '1px solid';
     details.style.padding = '0.25rem 0.5rem';
-    details.style.backgroundColor = 'inherit';
+    details.style.backgroundColor = settings.theme === 'dark' ? '#111' : '#fff';
+    details.style.color = settings.theme === 'dark' ? '#eee' : '#000';
 
     const summary = document.createElement('summary');
     summary.textContent = settings.name ? 'Account: ' + settings.name : 'Account';
@@ -286,12 +289,11 @@
   }
 
   function renderEntries(target, list) {
-    target.textContent = '';
-    for (const item of list) {
-      const wrap = document.createElement('article');
-      wrap.className = 'embed-box';
-      wrap.style.marginBottom = '1rem';
-
+target.textContent = '';
+for (const item of list) {
+const wrap = document.createElement('article');
+wrap.className = 'embed-box';
+wrap.style.marginBottom = '1rem';
 if (window.BlogParser && window.BlogParser.renderPost) {
 const inner = document.createElement('div');
 window.BlogParser.renderPost(item, inner);
@@ -368,6 +370,7 @@ const settings = loadSettings();
 if (!settings.showBlogComments) return;
 const anchor = document.querySelector('main') || document.getElementById('latest');
 if (!anchor) return;
+if (!anchor.querySelector('article')) return;
 showHumanWarning();
 const postKey = getPostKey();
 const section = document.createElement('section');
@@ -466,5 +469,17 @@ applySettings(loadSettings());
 mountAccountDropdown();
 mountCommunityPage();
 mountBlogComments();
+const mainEl = document.querySelector('main');
+if (mainEl && !document.getElementById('community-form')) {
+let lastKey = getPostKey();
+const observer = new MutationObserver(function () {
+const nextKey = getPostKey();
+if (nextKey !== lastKey) {
+lastKey = nextKey;
+mountBlogComments();
+}
+});
+observer.observe(mainEl, { childList: true, subtree: true });
+}
 });
 })();
