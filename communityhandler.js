@@ -221,9 +221,9 @@
     return (h >>> 0).toString(36);
   }
 
-  function getEntryId(item, index, scopeKey) {
+  function getEntryId(item, scopeKey) {
     if (item && item.id) return String(item.id);
-    return 'legacy_' + simpleHash(scopeKey + '|' + index + '|' + (item.author || '') + '|' + (item.date || '') + '|' + (item.body || ''));
+    return 'legacy_' + simpleHash(scopeKey + '|' + (item.author || '') + '|' + (item.date || '') + '|' + (item.body || ''));
   }
 
   function defaultSettings() {
@@ -613,14 +613,20 @@
   function renderCommentTree(target, list, filePath, onReplyAdded) {
     target.textContent = '';
 
-    const nodes = list.map(function (item, idx) {
-      return {
+    const seenCounts = new Map();
+    const nodes = new Array(list.length);
+    for (let i = list.length - 1; i >= 0; i--) {
+      const item = list[i];
+      const baseId = getEntryId(item, filePath);
+      const count = seenCounts.get(baseId) || 0;
+      seenCounts.set(baseId, count + 1);
+      nodes[i] = {
         item: item,
-        id: getEntryId(item, idx, filePath),
+        id: count === 0 ? baseId : baseId + '_' + count,
         parentId: item && item.parentId ? String(item.parentId) : '',
         children: []
       };
-    });
+    }
 
     const byId = new Map();
     for (const node of nodes) {
