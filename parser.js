@@ -49,13 +49,18 @@
     return '';
   }
 
-  function safeUrl(raw) {
-    try {
-      const u = new URL(raw.trim(), window.location.href);
-      if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
-    } catch (_) {}
+function safeUrl(raw) {
+  try {
+    const parsed = new URL(String(raw).trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
     return '';
   }
+  return '';
+}
+
 
   function isImageUrl(url) {
     return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
