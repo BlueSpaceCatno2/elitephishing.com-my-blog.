@@ -32,18 +32,22 @@
     { icon: '🔗', title: 'Embed ($E- ... -$E$)', open: '$E- ', close: ' -$E$' }, //link no evil?
     { icon: '🙈', title: 'See no damn evil! (%%HI%% ... %%HI%%)', open: '%%HI%%', close: '%%HI%%' } //see no evil
   ];
-
+  
   function resolveColor(val) {
-    const clean = val.trim();
-    if (/^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(clean)) {
-      const nums = clean.split(',').map((n) => Math.max(0, Math.min(255, parseInt(n.trim(), 10))));
-      return `rgb(${nums[0]}, ${nums[1]}, ${nums[2]})`;
+    const clean = String(val || '').trim();
+    const rgbMatch = clean.match(/^(?:rgb\s*\(\s*)?(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)?$/i);
+    if (rgbMatch) {
+      const r = Math.max(0, Math.min(255, parseInt(rgbMatch[1], 10)));
+      const g = Math.max(0, Math.min(255, parseInt(rgbMatch[2], 10)));
+      const b = Math.max(0, Math.min(255, parseInt(rgbMatch[3], 10)));
+      return `rgb(${r}, ${g}, ${b})`;
     }
     const upper = clean.toUpperCase();
     if (COLOR_MAP[upper]) return COLOR_MAP[upper];
     if (/^#[0-9a-f]{3,6}$/i.test(clean)) return clean;
     return '';
   }
+
 
   function resolveFontSize(val) {
     const clean = val.trim();
