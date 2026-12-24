@@ -642,26 +642,56 @@
       }
     }
 
+    function countDescendants(node) {
+      let total = 0;
+      for (const ch of node.children) {
+        total += 1 + countDescendants(ch);
+      }
+      return total;
+    }
+
     function renderNode(node, depth, container) {
+      const unit = document.createElement('div');
+      unit.className = 'ep-comment-unit';
+      unit.dataset.depth = String(depth);
+      unit.style.marginBottom = depth === 0 ? '0.9rem' : '0.6rem';
+
       const wrap = document.createElement('article');
       wrap.className = 'embed-box ep-comment';
-      wrap.style.marginBottom = '0.75rem';
-      if (depth > 0) {
-        const visualDepth = Math.min(depth, MAX_VISUAL_DEPTH);
-        wrap.style.marginLeft = (visualDepth === depth ? 1.25 : 0.75) + 'rem';
-        wrap.style.borderLeft = '3px solid';
-      }
 
       renderPostContent(node.item, wrap);
 
       const replyBar = document.createElement('div');
       replyBar.style.marginTop = '0.4rem';
+      replyBar.style.display = 'flex';
+      replyBar.style.gap = '0.5rem';
+      replyBar.style.alignItems = 'center';
 
       const replyBtn = document.createElement('button');
       replyBtn.type = 'button';
       replyBtn.className = 'ep-reply-btn';
       replyBtn.textContent = 'Reply';
       replyBar.appendChild(replyBtn);
+
+      let childWrap = null;
+      if (node.children.length > 0) {
+        const totalReplies = countDescendants(node);
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'ep-collapse-btn';
+        toggleBtn.textContent = 'Hide replies (' + totalReplies + ')';
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        toggleBtn.addEventListener('click', function () {
+          if (!childWrap) return;
+          const collapsing = !childWrap.hidden;
+          childWrap.hidden = collapsing;
+          toggleBtn.setAttribute('aria-expanded', String(!collapsing));
+          toggleBtn.textContent = collapsing
+            ? 'Show replies (' + totalReplies + ')'
+            : 'Hide replies (' + totalReplies + ')';
+        });
+        replyBar.appendChild(toggleBtn);
+      }
 
       const replySlot = document.createElement('div');
       replySlot.style.marginTop = '0.5rem';
@@ -703,16 +733,24 @@
 
       wrap.appendChild(replyBar);
       wrap.appendChild(replySlot);
-      container.appendChild(wrap);
+      unit.appendChild(wrap);
 
       if (node.children.length > 0) {
-        const childWrap = document.createElement('div');
+        childWrap = document.createElement('div');
         childWrap.className = 'ep-comment-replies';
+        childWrap.style.marginTop = '0.5rem';
+        if (depth < MAX_VISUAL_DEPTH) {
+          childWrap.style.marginLeft = '1.25rem';
+          childWrap.style.paddingLeft = '0.75rem';
+          childWrap.style.borderLeft = '2px solid';
+        }
         for (const child of node.children) {
           renderNode(child, depth + 1, childWrap);
         }
-        container.appendChild(childWrap);
+        unit.appendChild(childWrap);
       }
+
+      container.appendChild(unit);
     }
 
     if (roots.length === 0) {
