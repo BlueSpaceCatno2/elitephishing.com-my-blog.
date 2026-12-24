@@ -480,7 +480,7 @@
       ['serif', 'Serif'],
       ['sans', 'Sans-serif'],
       ['mono', 'Monospace'],
-      ['comic', 'Comic Sans']
+      ['comic', 'Sans, Yes, I gave you Comic Sans, your welcome.']
     ].forEach(function (pair) {
       const opt = document.createElement('option');
       opt.value = pair[0];
