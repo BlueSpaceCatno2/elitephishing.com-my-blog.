@@ -2,9 +2,10 @@ name: Publish daily.xml
 
 on:
   schedule:
-    # 19:17 UTC = 12:17 PM MST (off-peak minute to avoid GitHub's :00 queue backlog)
-    - cron: '17 19 * * *'
+  #DAMN YOU UTC, MST IS BETTER.
+  - cron: '0 18 * * *'
   workflow_dispatch:
+
 
 permissions:
   contents: write
