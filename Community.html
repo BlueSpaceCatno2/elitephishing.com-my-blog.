@@ -1,1 +1,44 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community - ElitePhishing.com, Brians Blog.</title>
+  <style>
+    body { max-width: 72ch; margin: 1rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    nav a[aria-current="page"] { font-weight: bold; }
+    address { display: inline; font-style: normal; }
+    .embed-box { border: 1px solid; padding: 0.5rem; max-width: 100%; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ElitePhishing.com, my blog.</h1>
+    <p>By: Brian, the coolest dude on the internet.</p>
+    <nav>
+      <a href="index.html">Latest</a>
+      <a href="archive.html">Past Blogs</a>
+      <a href="about-me.html">About Me</a>
+      <a href="community.html" aria-current="page">Community</a>
+      <a href="wst.html">WST</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Community Blogs</h2>
+    <form id="community-form" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;">
+      <input id="community-title" type="text" placeholder="Blog title" required>
+      <textarea id="community-body" rows="6" placeholder="Write your OWN blog (With the WST formatting, of course)" required></textarea>
+      <button type="submit">Post   Blog</button>
+    </form>
+    <p id="community-status"></p>
+    <section id="community-feed"></section>
+  </main>
+  <footer>
+    <p></p>
+  </footer>
+  <script src="parser.js"></script>
+  <script src="communityhandler.js"></script>
+</body>
+</html>
