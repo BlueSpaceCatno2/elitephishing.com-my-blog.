@@ -832,8 +832,28 @@
     const status = document.getElementById('community-status');
     const titleInput = document.getElementById('community-title');
     const bodyInput = document.getElementById('community-body');
+    const toolbarEl = document.getElementById('community-wst-toolbar');
+    const previewEl = document.getElementById('community-wst-preview');
     const counter = createWordCounter(bodyInput, POST_WORD_LIMIT);
     bodyInput.insertAdjacentElement('afterend', counter.el);
+
+    if (toolbarEl && window.BlogParser && window.BlogParser.attachWstToolbar) {
+      window.BlogParser.attachWstToolbar(toolbarEl, bodyInput, previewEl);
+    }
+
+    try {
+      const exported = localStorage.getItem('ep_wst_export');
+      if (exported) {
+        localStorage.removeItem('ep_wst_export');
+        const data = JSON.parse(exported);
+        if (data && typeof data === 'object') {
+          if (data.title && !titleInput.value.trim()) titleInput.value = String(data.title);
+          if (typeof data.body === 'string') bodyInput.value = data.body;
+          bodyInput.dispatchEvent(new Event('input', { bubbles: true }));
+          if (status) status.textContent = 'Imported from WST editor.';
+        }
+      }
+    } catch (_) {}
 
     let posts = [];
     loadCommentFile(COMMUNITY_FILE).then(function (loaded) {
@@ -885,6 +905,7 @@
         posts.unshift(entry);
         titleInput.value = '';
         bodyInput.value = '';
+        bodyInput.dispatchEvent(new Event('input', { bubbles: true }));
         counter.update();
         status.textContent = 'Posted.';
         renderCommunityFeed(feed, posts);
