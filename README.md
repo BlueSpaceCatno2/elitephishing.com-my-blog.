@@ -4,14 +4,25 @@ style commands:
 
 Wrap (both sides)
 
-$B$-  -$B$ (bold)
-$S$-  -$S$ (strikethrough)
-$M$-  -$M$ (small)
+$B-  -$B$ (bold)
 
-Add to wrap (example: $C:G;B$-   -$B$ = Bold, color green)
+$S-  -$S$ (strikethrough)
+
+$M-  -$M$ (small)
+
+$C:(color letter)- -$C$ (color)
+
+$I- -$I$ (italic)
+
+$U- -$U$ (underline)
+
+Add to wrap (example: $C:G;B-   -$B$ = Bold, color green)
+
 
 C: (color, can be 225, 225, 225 or letter)
+
 F:(Font size)
+
 
 Line
 
