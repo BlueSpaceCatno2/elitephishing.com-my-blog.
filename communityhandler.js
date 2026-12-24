@@ -4,30 +4,31 @@
   const COMMENTS_KEY = 'ep_blog_comments';
   const ARCHIVE_KEY = 'ep_archived_blog_comments';
 
-  // DONT DECRYPT THIS THIS IS THE PROFANITY FILTER
-  const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==AchJ3Y', '==wczlGc', '==AZyFGdzFmY', '==Adph2c', '=g2Y0lmY'];
-  const SEVERE_LIST = ['==wajVnZ', 'yV2ajVnZyVGa09Wb', '==AduV3Y', 'yV2Znlmb', '092ZnFmZ', 'kJXY0Vmc'];
+  // DONT READ THESE THIS IS THE PROFANITY FILTER
+  const MILD_LIST = ['==gbtFGZ', '==AbsVGa', 'zNXY', '==QZs9GazNXY', '==AZyFGdzFmY', '=g2Y0lmY', '==wczlGc', '==wajlGZ', '==waj92Y', '=s2YpJHc', 'lh2Y19GZ', '=QXaoNHbsVnY', '==wczF2ajFma', '==Adph2cwlGZ', '==wczFmYtVHZ', '=M3chRnch12c', 'zNXYkFmY'];
+  const SEVERE_LIST = ['==wajVnZ', 'yV2ajVnZ', '==wZul2ajVnZ', 'yV2ajVnZyVGa09Wb', 'kV2ajVnZ', '==AduV3Y', '==AdhdHd', 'yV2auF2d', '==Ad1x2c', '=Umcvh2d', '=smbht2c', 'kJXY0Vmc', '=QWZkJXY0Vmc'];
+
 
   const MILD_MESSAGES = [
-    'Whoa there, keep it cleaner than that.',
-    'Easy on the language, pal.',
-    'Nice try, wash that sentence out first.',
-    'Keep the blog readable for everyone.',
-    'Dial back the spicy words and post again.',
-    'That word got caught at the door.',
-    'Try phrasing that without the rough language.',
-    'Blocked by the filter. Take two.'
+    'Whoa there man, you kiss your mother with that?',
+    'Now, easy there cowboy.',
+    'Nice try.',
+    'No.',
+    'Dial back the hot sauce on that one!',
+    'Thats outtahere!',
+    'Try phrasing that without the language, or learn to speak british, everythings a curse word to them.',
+    'Blocked that, try again.'
   ];
 
   const SEVERE_MESSAGES = [
     'Absolutely not. That language is completely banned here.',
-    'Post rejected immediately. Do not use severe slurs or profanity here.',
-    'Hard stop. Rewrite your entire message without crossing the line.',
-    'Blocked. Keep garbage like that off this site.',
-    'Denied. That level of language is not tolerated anywhere on this blog.',
-    'Zero tolerance for that word. Edit it out or do not post.',
-    'Rejected on sight. Clean it up completely before trying again.',
-    'Not happening. Severe language gets dropped immediately.'
+    'Dude, cmon, really?',
+    'Editor in Chief here: well, we dont have one, but what the hell man?',
+    'Holy crap dude, on my site? Crap on your own.',
+    'Lets keep it, well, better than that!'
+    'Zero tolerance on that.',
+    'Why would you even try that on my website?',
+    'Your lucky im not just IP banning that'
   ];
 
   function decodeToken(tok) {
